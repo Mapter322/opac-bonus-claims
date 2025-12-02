@@ -1,0 +1,34 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "opacbonusclaims"
+version = "1.2.0"
+displayName = "OpacBonusClaims"
+authors = "Mapter"
+description = '''Addon for Open Parties and Claims that adds items allowing players to obtain bonus claims.'''
+
+# NeoForge dependency
+[[dependencies.opacbonusclaims]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.121,)"
+ordering = "NONE"
+side = "BOTH"
+
+# Minecraft dependency
+[[dependencies.opacbonusclaims]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "BOTH"
+
+# Open Parties and Claims dependency
+[[dependencies.opacbonusclaims]]
+modId = "openpartiesandclaims"
+type = "required"
+versionRange = "[0,)"
+ordering = "NONE"
+side = "BOTH"

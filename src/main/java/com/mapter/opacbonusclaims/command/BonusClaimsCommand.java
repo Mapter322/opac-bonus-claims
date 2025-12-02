@@ -11,14 +11,14 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import xaero.pac.common.server.api.OpenPACServerAPI;
 import xaero.pac.common.server.player.config.api.IPlayerConfigAPI;
 import xaero.pac.common.server.player.config.api.PlayerConfigOptions;
 
-@Mod.EventBusSubscriber(modid = OpacBonusClaims.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = OpacBonusClaims.MODID, bus = EventBusSubscriber.Bus.GAME)
 public class BonusClaimsCommand {
 
     @SubscribeEvent
