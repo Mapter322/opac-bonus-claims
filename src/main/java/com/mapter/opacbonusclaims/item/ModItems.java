@@ -22,14 +22,14 @@ public class ModItems {
     public static final Item EPIC_FORCELOAD = new Item(new Item.Settings().rarity(Rarity.EPIC));
 
     public static void registerItems() {
-        Registry.register(Registries.ITEM, new Identifier(OpacBonusClaims.MODID, "common_claim"), COMMON_CLAIM);
-        Registry.register(Registries.ITEM, new Identifier(OpacBonusClaims.MODID, "uncommon_claim"), UNCOMMON_CLAIM);
-        Registry.register(Registries.ITEM, new Identifier(OpacBonusClaims.MODID, "rare_claim"), RARE_CLAIM);
-        Registry.register(Registries.ITEM, new Identifier(OpacBonusClaims.MODID, "epic_claim"), EPIC_CLAIM);
+        Registry.register(Registries.ITEM, Identifier.of(OpacBonusClaims.MODID, "common_claim"), COMMON_CLAIM);
+        Registry.register(Registries.ITEM, Identifier.of(OpacBonusClaims.MODID, "uncommon_claim"), UNCOMMON_CLAIM);
+        Registry.register(Registries.ITEM, Identifier.of(OpacBonusClaims.MODID, "rare_claim"), RARE_CLAIM);
+        Registry.register(Registries.ITEM, Identifier.of(OpacBonusClaims.MODID, "epic_claim"), EPIC_CLAIM);
 
-        Registry.register(Registries.ITEM, new Identifier(OpacBonusClaims.MODID, "common_forceload"), COMMON_FORCELOAD);
-        Registry.register(Registries.ITEM, new Identifier(OpacBonusClaims.MODID, "uncommon_forceload"), UNCOMMON_FORCELOAD);
-        Registry.register(Registries.ITEM, new Identifier(OpacBonusClaims.MODID, "rare_forceload"), RARE_FORCELOAD);
-        Registry.register(Registries.ITEM, new Identifier(OpacBonusClaims.MODID, "epic_forceload"), EPIC_FORCELOAD);
+        Registry.register(Registries.ITEM, Identifier.of(OpacBonusClaims.MODID, "common_forceload"), COMMON_FORCELOAD);
+        Registry.register(Registries.ITEM, Identifier.of(OpacBonusClaims.MODID, "uncommon_forceload"), UNCOMMON_FORCELOAD);
+        Registry.register(Registries.ITEM, Identifier.of(OpacBonusClaims.MODID, "rare_forceload"), RARE_FORCELOAD);
+        Registry.register(Registries.ITEM, Identifier.of(OpacBonusClaims.MODID, "epic_forceload"), EPIC_FORCELOAD);
     }
 }

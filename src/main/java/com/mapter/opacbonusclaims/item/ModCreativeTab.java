@@ -31,7 +31,7 @@ public class ModCreativeTab {
 
     public static void registerTabs() {
         Registry.register(Registries.ITEM_GROUP,
-                new Identifier(OpacBonusClaims.MODID, "opac_bonus_claims_tab"),
+                Identifier.of(OpacBonusClaims.MODID, "opac_bonus_claims_tab"),
                 OPAC_BONUS_CLAIMS_TAB);
     }
 }
