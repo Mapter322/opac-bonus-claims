@@ -4,39 +4,29 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mapter.opacbonusclaims.OpacBonusClaims;
-import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.minecraft.command.argument.EntityArgumentType;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import xaero.pac.common.server.api.OpenPACServerAPI;
 import xaero.pac.common.server.player.config.api.IPlayerConfigAPI;
 import xaero.pac.common.server.player.config.api.PlayerConfigOptions;
 
-@Mod.EventBusSubscriber(modid = OpacBonusClaims.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class BonusForceloadsCommand {
 
-    @SubscribeEvent
-    public static void onRegisterCommands(RegisterCommandsEvent event) {
-        register(event.getDispatcher());
-    }
-
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("opacbonusclaims")
-            .requires(source -> source.hasPermission(2))
-            .then(Commands.literal("forceloads")
-                .then(Commands.argument("target", EntityArgument.player())
-                    .then(Commands.literal("plus")
-                        .then(Commands.argument("amount", IntegerArgumentType.integer(1))
+    public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
+        dispatcher.register(CommandManager.literal("opacbonusclaims")
+            .requires(source -> source.hasPermissionLevel(2))
+            .then(CommandManager.literal("forceloads")
+                .then(CommandManager.argument("target", EntityArgumentType.player())
+                    .then(CommandManager.literal("plus")
+                        .then(CommandManager.argument("amount", IntegerArgumentType.integer(1))
                             .executes(ctx -> modifyForceloads(ctx, IntegerArgumentType.getInteger(ctx, "amount"))))
                     )
-                    .then(Commands.literal("minus")
-                        .then(Commands.argument("amount", IntegerArgumentType.integer(1))
+                    .then(CommandManager.literal("minus")
+                        .then(CommandManager.argument("amount", IntegerArgumentType.integer(1))
                             .executes(ctx -> modifyForceloads(ctx, -IntegerArgumentType.getInteger(ctx, "amount"))))
                     )
                 )
@@ -44,26 +34,25 @@ public class BonusForceloadsCommand {
         );
     }
 
-    private static int modifyForceloads(CommandContext<CommandSourceStack> context, int amount) throws CommandSyntaxException {
-        ServerPlayer target = EntityArgument.getPlayer(context, "target");
+    private static int modifyForceloads(CommandContext<ServerCommandSource> context, int amount) throws CommandSyntaxException {
+        ServerPlayerEntity target = EntityArgumentType.getPlayer(context, "target");
         IPlayerConfigAPI playerConfigAPI = OpenPACServerAPI.get(context.getSource().getServer())
-            .getPlayerConfigs().getLoadedConfig(target.getUUID());
+            .getPlayerConfigs().getLoadedConfig(target.getUuid());
+
         int current = playerConfigAPI.getEffective(PlayerConfigOptions.BONUS_CHUNK_FORCELOADS);
         int newAmount = Math.max(0, current + amount);
         playerConfigAPI.tryToSet(PlayerConfigOptions.BONUS_CHUNK_FORCELOADS, newAmount);
 
         String key = amount > 0 ? "message.opacbonusclaims.forceloads.added" : "message.opacbonusclaims.forceloads.removed";
-        ChatFormatting color = amount > 0 ? ChatFormatting.GREEN : ChatFormatting.GOLD;
-        Component message = Component.translatable(key, target.getName(), Math.abs(amount), newAmount)
-            .withStyle(color);
-        boolean samePlayer = context.getSource().getEntity() instanceof ServerPlayer
-            && ((ServerPlayer) context.getSource().getEntity()).getUUID().equals(target.getUUID());
+        Formatting color = amount > 0 ? Formatting.GREEN : Formatting.GOLD;
+        Text message = Text.translatable(key, target.getName(), Math.abs(amount), newAmount).formatted(color);
 
-        if (samePlayer) {
-            context.getSource().sendSuccess(() -> message, false);
-        } else {
-            context.getSource().sendSuccess(() -> message, false);
-            target.sendSystemMessage(message);
+        boolean samePlayer = context.getSource().getEntity() instanceof ServerPlayerEntity sp
+            && sp.getUuid().equals(target.getUuid());
+
+        context.getSource().sendFeedback(() -> message, false);
+        if (!samePlayer) {
+            target.sendMessage(message);
         }
         return 1;
     }

@@ -2,103 +2,44 @@ package com.mapter.opacbonusclaims.item;
 
 import com.mapter.opacbonusclaims.common.BonusChecker;
 import com.mapter.opacbonusclaims.common.BonusClaimsAdder;
-import com.mapter.opacbonusclaims.common.BonusForceloadsAdder;
-import net.minecraft.ChatFormatting;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraft.network.chat.Component;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Hand;
+import net.minecraft.util.TypedActionResult;
+import net.minecraft.world.World;
 
-@Mod.EventBusSubscriber(modid = "opacbonusclaims")
 public class ItemUseClaim {
 
-    @SubscribeEvent
-    public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
+    public static TypedActionResult<ItemStack> onUseItem(PlayerEntity player, World world, Hand hand) {
+        if (world.isClient()) return TypedActionResult.pass(player.getStackInHand(hand));
 
-        if (event.getLevel().isClientSide()) return;
+        ItemStack item = player.getStackInHand(hand);
 
-        var player = event.getEntity();
-        ItemStack item = event.getItemStack();
+        if (!(player instanceof ServerPlayerEntity serverPlayer)) return TypedActionResult.pass(item);
 
+        int amount = getClaimAmount(item);
+        if (amount <= 0) return TypedActionResult.pass(item);
 
-        if (item.getItem() == ModItems.COMMON_CLAIM.get()) {
-            if (player instanceof ServerPlayer serverPlayer) {
+        BonusClaimsAdder.addBonusClaims(serverPlayer, amount);
+        int bonusUpdated = BonusChecker.getBonusClaims(serverPlayer);
 
-                BonusClaimsAdder.addBonusClaims(serverPlayer, 1);
+        serverPlayer.sendMessage(
+                Text.translatable("message.opacbonusclaims.claims.added",
+                        serverPlayer.getName(), amount, bonusUpdated).formatted(Formatting.GREEN)
+        );
 
-                int bonusUpdated = BonusChecker.getBonusClaims(serverPlayer);
+        item.decrement(1);
+        return TypedActionResult.success(item);
+    }
 
-
-                serverPlayer.sendSystemMessage(
-                        Component.translatable("message.opacbonusclaims.claims.added",
-                                serverPlayer.getName(), 1, bonusUpdated).withStyle(ChatFormatting.GREEN)
-                );
-
-
-                item.shrink(1);
-            }
-        }
-
-
-        else if (item.getItem() == ModItems.UNCOMMON_CLAIM.get()) {
-            if (player instanceof ServerPlayer serverPlayer) {
-
-                BonusClaimsAdder.addBonusClaims(serverPlayer, 3);
-
-
-                int bonusUpdated = BonusChecker.getBonusClaims(serverPlayer);
-
-
-                serverPlayer.sendSystemMessage(
-                        Component.translatable("message.opacbonusclaims.claims.added",
-                                serverPlayer.getName(), 3, bonusUpdated).withStyle(ChatFormatting.GREEN)
-                );
-
-
-                item.shrink(1);
-            }
-        }
-
-
-        else if (item.getItem() == ModItems.RARE_CLAIM.get()) {
-            if (player instanceof ServerPlayer serverPlayer) {
-
-                BonusClaimsAdder.addBonusClaims(serverPlayer, 5);
-
-
-                int bonusUpdated = BonusChecker.getBonusClaims(serverPlayer);
-
-
-                serverPlayer.sendSystemMessage(
-                        Component.translatable("message.opacbonusclaims.claims.added",
-                                serverPlayer.getName(), 5, bonusUpdated).withStyle(ChatFormatting.GREEN)
-                );
-
-
-                item.shrink(1);
-            }
-        }
-
-        else if (item.getItem() == ModItems.EPIC_CLAIM.get()) {
-            if (player instanceof ServerPlayer serverPlayer) {
-
-                BonusClaimsAdder.addBonusClaims(serverPlayer, 10);
-
-
-
-                int bonusUpdated = BonusChecker.getBonusClaims(serverPlayer);
-
-
-                serverPlayer.sendSystemMessage(
-                        Component.translatable("message.opacbonusclaims.claims.added",
-                                serverPlayer.getName(), 10, bonusUpdated).withStyle(ChatFormatting.GREEN)
-                );
-
-
-                item.shrink(1);
-            }
-        }
+    private static int getClaimAmount(ItemStack item) {
+        if (item.isOf(ModItems.COMMON_CLAIM)) return 1;
+        if (item.isOf(ModItems.UNCOMMON_CLAIM)) return 3;
+        if (item.isOf(ModItems.RARE_CLAIM)) return 5;
+        if (item.isOf(ModItems.EPIC_CLAIM)) return 10;
+        return 0;
     }
 }
